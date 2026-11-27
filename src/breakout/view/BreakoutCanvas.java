@@ -1,6 +1,7 @@
 package breakout.view;
 
 import breakout.controller.GameEngine;
+import breakout.model.Ball;
 import breakout.model.Paddle;
 
 import java.awt.Color;
@@ -14,6 +15,7 @@ public class BreakoutCanvas extends JPanel {
 
     private static final Color BACKGROUND_COLOR = new Color(20, 24, 40);
     private static final Color PADDLE_COLOR = new Color(120, 220, 160);
+    private static final Color BALL_COLOR = new Color(250, 200, 70);
 
     private GameEngine engine;
 
@@ -31,5 +33,10 @@ public class BreakoutCanvas extends JPanel {
         Paddle paddle = engine.getPaddle();
         g.setColor(PADDLE_COLOR);
         g.fillRect(paddle.getX(), paddle.getY(), paddle.getWidth(), paddle.getHeight());
+
+        Ball ball = engine.getBall();
+        int diameter = ball.getRadius() * 2;
+        g.setColor(BALL_COLOR);
+        g.fillOval((int) ball.getX(), (int) ball.getY(), diameter, diameter);
     }
 }

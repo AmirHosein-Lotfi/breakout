@@ -1,5 +1,7 @@
 package breakout.controller;
 
+import breakout.model.Ball;
+import breakout.model.GameState;
 import breakout.model.Paddle;
 import breakout.view.BreakoutCanvas;
 
@@ -13,6 +15,8 @@ public class GameEngine implements ActionListener, KeyListener {
     private static final int TICK_MS = 1000 / 60;
 
     private Paddle paddle;
+    private Ball ball;
+    private GameState state;
     private BreakoutCanvas canvas;
     private Timer timer;
 
@@ -21,6 +25,9 @@ public class GameEngine implements ActionListener, KeyListener {
 
     public GameEngine() {
         paddle = new Paddle();
+        ball = new Ball();
+        ball.placeOnPaddle(paddle);
+        state = GameState.READY;
         canvas = new BreakoutCanvas(this);
         canvas.addKeyListener(this);
         timer = new Timer(TICK_MS, this);
@@ -44,6 +51,34 @@ public class GameEngine implements ActionListener, KeyListener {
         if (rightPressed) {
             paddle.moveRight();
         }
+
+        if (state == GameState.READY) {
+            ball.placeOnPaddle(paddle);
+        } else if (state == GameState.RUNNING) {
+            ball.move();
+            checkWallCollisions();
+
+            if (ball.getY() > BreakoutCanvas.CANVAS_HEIGHT) {
+                state = GameState.READY;
+            }
+        }
+    }
+
+    private void checkWallCollisions() {
+        int diameter = ball.getRadius() * 2;
+
+        if (ball.getX() < 0) {
+            ball.setX(0);
+            ball.reverseX();
+        }
+        if (ball.getX() + diameter > BreakoutCanvas.CANVAS_WIDTH) {
+            ball.setX(BreakoutCanvas.CANVAS_WIDTH - diameter);
+            ball.reverseX();
+        }
+        if (ball.getY() < 0) {
+            ball.setY(0);
+            ball.reverseY();
+        }
     }
 
     @Override
@@ -53,6 +88,10 @@ public class GameEngine implements ActionListener, KeyListener {
         }
         if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
             rightPressed = true;
+        }
+        if (e.getKeyCode() == KeyEvent.VK_SPACE && state == GameState.READY) {
+            ball.launch();
+            state = GameState.RUNNING;
         }
     }
 
@@ -72,6 +111,10 @@ public class GameEngine implements ActionListener, KeyListener {
 
     public Paddle getPaddle() {
         return paddle;
+    }
+
+    public Ball getBall() {
+        return ball;
     }
 
     public BreakoutCanvas getCanvas() {
