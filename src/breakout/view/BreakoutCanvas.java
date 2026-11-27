@@ -16,6 +16,7 @@ public class BreakoutCanvas extends JPanel {
     private static final Color BACKGROUND_COLOR = new Color(20, 24, 40);
     private static final Color PADDLE_COLOR = new Color(120, 220, 160);
     private static final Color BALL_COLOR = new Color(250, 200, 70);
+    private static final Color TEXT_COLOR = Color.WHITE;
 
     private GameEngine engine;
 
@@ -38,5 +39,8 @@ public class BreakoutCanvas extends JPanel {
         int diameter = ball.getRadius() * 2;
         g.setColor(BALL_COLOR);
         g.fillOval((int) ball.getX(), (int) ball.getY(), diameter, diameter);
+
+        g.setColor(TEXT_COLOR);
+        g.drawString("Lives: " + engine.getLives(), 10, 20);
     }
 }

@@ -13,10 +13,13 @@ import javax.swing.Timer;
 
 public class GameEngine implements ActionListener, KeyListener {
     private static final int TICK_MS = 1000 / 60;
+    private static final int START_LIVES = 3;
+    private static final double MAX_BOUNCE_ANGLE = 60;
 
     private Paddle paddle;
     private Ball ball;
     private GameState state;
+    private int lives;
     private BreakoutCanvas canvas;
     private Timer timer;
 
@@ -28,6 +31,7 @@ public class GameEngine implements ActionListener, KeyListener {
         ball = new Ball();
         ball.placeOnPaddle(paddle);
         state = GameState.READY;
+        lives = START_LIVES;
         canvas = new BreakoutCanvas(this);
         canvas.addKeyListener(this);
         timer = new Timer(TICK_MS, this);
@@ -57,11 +61,46 @@ public class GameEngine implements ActionListener, KeyListener {
         } else if (state == GameState.RUNNING) {
             ball.move();
             checkWallCollisions();
+            checkPaddleCollision();
 
             if (ball.getY() > BreakoutCanvas.CANVAS_HEIGHT) {
-                state = GameState.READY;
+                lives = lives - 1;
+                if (lives > 0) {
+                    state = GameState.READY;
+                } else {
+                    state = GameState.GAME_OVER;
+                }
             }
         }
+    }
+
+    private void checkPaddleCollision() {
+        int diameter = ball.getRadius() * 2;
+
+        boolean touching = ball.getX() + diameter > paddle.getX()
+                && ball.getX() < paddle.getX() + paddle.getWidth()
+                && ball.getY() + diameter > paddle.getY()
+                && ball.getY() < paddle.getY() + paddle.getHeight();
+
+        if (!touching || ball.getVy() < 0) {
+            return;
+        }
+
+        double paddleCenter = paddle.getX() + paddle.getWidth() / 2.0;
+        double ballCenter = ball.getX() + ball.getRadius();
+        double deltaX = ballCenter - paddleCenter;
+        double halfWidth = paddle.getWidth() / 2.0;
+
+        double offset = deltaX / halfWidth;
+        offset = Math.max(-1.0, Math.min(1.0, offset));
+
+        double angle = offset * Math.toRadians(MAX_BOUNCE_ANGLE);
+        double speed = Math.hypot(ball.getVx(), ball.getVy());
+
+        ball.setVx(speed * Math.sin(angle));
+        ball.setVy(-Math.abs(speed * Math.cos(angle)));
+
+        ball.setY(paddle.getY() - diameter);
     }
 
     private void checkWallCollisions() {
@@ -115,6 +154,10 @@ public class GameEngine implements ActionListener, KeyListener {
 
     public Ball getBall() {
         return ball;
+    }
+
+    public int getLives() {
+        return lives;
     }
 
     public BreakoutCanvas getCanvas() {
