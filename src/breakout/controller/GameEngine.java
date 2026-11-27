@@ -1,8 +1,11 @@
 package breakout.controller;
 
 import breakout.model.Ball;
+import breakout.model.Brick;
 import breakout.model.GameState;
 import breakout.model.Paddle;
+import breakout.storage.HighScoreStorage;
+import breakout.storage.InMemoryScoreStorage;
 import breakout.view.BreakoutCanvas;
 
 import java.awt.event.ActionEvent;
@@ -16,10 +19,20 @@ public class GameEngine implements ActionListener, KeyListener {
     private static final int START_LIVES = 3;
     private static final double MAX_BOUNCE_ANGLE = 60;
 
+    private static final int BRICK_ROWS = 5;
+    private static final int BRICK_COLS = 8;
+    private static final int BRICK_GAP = 6;
+    private static final int BRICKS_START_X = 39;
+    private static final int BRICKS_START_Y = 60;
+
     private Paddle paddle;
     private Ball ball;
+    private Brick[][] bricks;
     private GameState state;
     private int lives;
+    private int score;
+    private int highScore;
+    private HighScoreStorage storage;
     private BreakoutCanvas canvas;
     private Timer timer;
 
@@ -30,11 +43,26 @@ public class GameEngine implements ActionListener, KeyListener {
         paddle = new Paddle();
         ball = new Ball();
         ball.placeOnPaddle(paddle);
+        createBricks();
         state = GameState.READY;
         lives = START_LIVES;
+        score = 0;
+        storage = new InMemoryScoreStorage();
+        highScore = storage.loadHighScore();
         canvas = new BreakoutCanvas(this);
         canvas.addKeyListener(this);
         timer = new Timer(TICK_MS, this);
+    }
+
+    private void createBricks() {
+        bricks = new Brick[BRICK_ROWS][BRICK_COLS];
+        for (int row = 0; row < BRICK_ROWS; row++) {
+            for (int col = 0; col < BRICK_COLS; col++) {
+                int x = BRICKS_START_X + col * (Brick.WIDTH + BRICK_GAP);
+                int y = BRICKS_START_Y + row * (Brick.HEIGHT + BRICK_GAP);
+                bricks[row][col] = new Brick(x, y);
+            }
+        }
     }
 
     public void start() {
@@ -62,6 +90,7 @@ public class GameEngine implements ActionListener, KeyListener {
             ball.move();
             checkWallCollisions();
             checkPaddleCollision();
+            checkBrickCollisions();
 
             if (ball.getY() > BreakoutCanvas.CANVAS_HEIGHT) {
                 lives = lives - 1;
@@ -69,6 +98,10 @@ public class GameEngine implements ActionListener, KeyListener {
                     state = GameState.READY;
                 } else {
                     state = GameState.GAME_OVER;
+                    if (score > highScore) {
+                        highScore = score;
+                        storage.saveHighScore(highScore);
+                    }
                 }
             }
         }
@@ -101,6 +134,41 @@ public class GameEngine implements ActionListener, KeyListener {
         ball.setVy(-Math.abs(speed * Math.cos(angle)));
 
         ball.setY(paddle.getY() - diameter);
+    }
+
+    private void checkBrickCollisions() {
+        int diameter = ball.getRadius() * 2;
+
+        for (int row = 0; row < BRICK_ROWS; row++) {
+            for (int col = 0; col < BRICK_COLS; col++) {
+                Brick brick = bricks[row][col];
+                if (brick.isDestroyed()) {
+                    continue;
+                }
+
+                double overlapLeft = ball.getX() + diameter - brick.getX();
+                double overlapRight = brick.getX() + brick.getWidth() - ball.getX();
+                double overlapTop = ball.getY() + diameter - brick.getY();
+                double overlapBottom = brick.getY() + brick.getHeight() - ball.getY();
+
+                if (overlapLeft <= 0 || overlapRight <= 0 || overlapTop <= 0 || overlapBottom <= 0) {
+                    continue;
+                }
+
+                brick.hit();
+                score = score + brick.getPoints();
+
+                double overlapX = Math.min(overlapLeft, overlapRight);
+                double overlapY = Math.min(overlapTop, overlapBottom);
+                if (overlapX < overlapY) {
+                    ball.reverseX();
+                } else {
+                    ball.reverseY();
+                }
+
+                return;
+            }
+        }
     }
 
     private void checkWallCollisions() {
@@ -156,8 +224,20 @@ public class GameEngine implements ActionListener, KeyListener {
         return ball;
     }
 
+    public Brick[][] getBricks() {
+        return bricks;
+    }
+
     public int getLives() {
         return lives;
+    }
+
+    public int getScore() {
+        return score;
+    }
+
+    public int getHighScore() {
+        return highScore;
     }
 
     public BreakoutCanvas getCanvas() {
