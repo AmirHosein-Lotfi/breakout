@@ -24,6 +24,9 @@ public class GameEngine implements ActionListener, KeyListener {
     private static final int BRICK_GAP = 6;
     private static final int BRICKS_START_X = 39;
     private static final int BRICKS_START_Y = 60;
+    private static final int STRONG_ROWS = 2;
+    private static final int STRONG_HITS = 2;
+    private static final int NORMAL_HITS = 1;
 
     private Paddle paddle;
     private Ball ball;
@@ -65,7 +68,11 @@ public class GameEngine implements ActionListener, KeyListener {
             for (int col = 0; col < BRICK_COLS; col++) {
                 int x = BRICKS_START_X + col * (Brick.WIDTH + BRICK_GAP);
                 int y = BRICKS_START_Y + row * (Brick.HEIGHT + BRICK_GAP);
-                bricks[row][col] = new Brick(x, y);
+                int hits = NORMAL_HITS;
+                if (row < STRONG_ROWS) {
+                    hits = STRONG_HITS;
+                }
+                bricks[row][col] = new Brick(x, y, hits);
             }
         }
         bricksLeft = BRICK_ROWS * BRICK_COLS;
@@ -177,8 +184,10 @@ public class GameEngine implements ActionListener, KeyListener {
                 }
 
                 brick.hit();
-                bricksLeft = bricksLeft - 1;
-                score = score + brick.getPoints();
+                if (brick.isDestroyed()) {
+                    bricksLeft = bricksLeft - 1;
+                    score = score + brick.getPoints();
+                }
 
                 double overlapX = Math.min(overlapLeft, overlapRight);
                 double overlapY = Math.min(overlapTop, overlapBottom);

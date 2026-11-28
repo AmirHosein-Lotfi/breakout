@@ -75,9 +75,13 @@ public class BreakoutCanvas extends JPanel {
     private void drawBricks(Graphics g) {
         Brick[][] bricks = engine.getBricks();
         for (int row = 0; row < bricks.length; row++) {
-            g.setColor(BRICK_COLORS[row]);
             for (int col = 0; col < bricks[row].length; col++) {
                 Brick brick = bricks[row][col];
+                if (brick.isDamaged()) {
+                    g.setColor(BRICK_COLORS[row].darker());
+                } else {
+                    g.setColor(BRICK_COLORS[row]);
+                }
                 if (!brick.isDestroyed()) {
                     g.fillRect(brick.getX(), brick.getY(), brick.getWidth(), brick.getHeight());
                 }

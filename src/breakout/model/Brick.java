@@ -7,16 +7,29 @@ public class Brick {
 
     private int x;
     private int y;
+    private int hitsLeft;
+    private boolean damaged;
     private boolean destroyed;
 
-    public Brick(int x, int y) {
+    public Brick(int x, int y, int hits) {
         this.x = x;
         this.y = y;
+        hitsLeft = hits;
+        damaged = false;
         destroyed = false;
     }
 
     public void hit() {
-        destroyed = true;
+        hitsLeft = hitsLeft - 1;
+        if (hitsLeft <= 0) {
+            destroyed = true;
+        } else {
+            damaged = true;
+        }
+    }
+
+    public boolean isDamaged() {
+        return damaged;
     }
 
     public boolean isDestroyed() {
