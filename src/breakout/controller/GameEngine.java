@@ -28,6 +28,7 @@ public class GameEngine implements ActionListener, KeyListener {
     private Paddle paddle;
     private Ball ball;
     private Brick[][] bricks;
+    private int bricksLeft;
     private GameState state;
     private int lives;
     private int score;
@@ -40,18 +41,22 @@ public class GameEngine implements ActionListener, KeyListener {
     private boolean rightPressed;
 
     public GameEngine() {
+        storage = new InMemoryScoreStorage();
+        highScore = storage.loadHighScore();
+        resetGame();
+        canvas = new BreakoutCanvas(this);
+        canvas.addKeyListener(this);
+        timer = new Timer(TICK_MS, this);
+    }
+
+    private void resetGame() {
         paddle = new Paddle();
         ball = new Ball();
         ball.placeOnPaddle(paddle);
         createBricks();
-        state = GameState.READY;
         lives = START_LIVES;
         score = 0;
-        storage = new InMemoryScoreStorage();
-        highScore = storage.loadHighScore();
-        canvas = new BreakoutCanvas(this);
-        canvas.addKeyListener(this);
-        timer = new Timer(TICK_MS, this);
+        state = GameState.READY;
     }
 
     private void createBricks() {
@@ -63,6 +68,7 @@ public class GameEngine implements ActionListener, KeyListener {
                 bricks[row][col] = new Brick(x, y);
             }
         }
+        bricksLeft = BRICK_ROWS * BRICK_COLS;
     }
 
     public void start() {
@@ -77,6 +83,10 @@ public class GameEngine implements ActionListener, KeyListener {
     }
 
     private void update() {
+        if (state != GameState.READY && state != GameState.RUNNING) {
+            return;
+        }
+
         if (leftPressed) {
             paddle.moveLeft();
         }
@@ -86,24 +96,35 @@ public class GameEngine implements ActionListener, KeyListener {
 
         if (state == GameState.READY) {
             ball.placeOnPaddle(paddle);
-        } else if (state == GameState.RUNNING) {
-            ball.move();
-            checkWallCollisions();
-            checkPaddleCollision();
-            checkBrickCollisions();
+            return;
+        }
 
-            if (ball.getY() > BreakoutCanvas.CANVAS_HEIGHT) {
-                lives = lives - 1;
-                if (lives > 0) {
-                    state = GameState.READY;
-                } else {
-                    state = GameState.GAME_OVER;
-                    if (score > highScore) {
-                        highScore = score;
-                        storage.saveHighScore(highScore);
-                    }
-                }
+        ball.move();
+        checkWallCollisions();
+        checkPaddleCollision();
+        checkBrickCollisions();
+
+        if (bricksLeft == 0) {
+            state = GameState.VICTORY;
+            saveHighScore();
+            return;
+        }
+
+        if (ball.getY() > BreakoutCanvas.CANVAS_HEIGHT) {
+            lives = lives - 1;
+            if (lives > 0) {
+                state = GameState.READY;
+            } else {
+                state = GameState.GAME_OVER;
+                saveHighScore();
             }
+        }
+    }
+
+    private void saveHighScore() {
+        if (score > highScore) {
+            highScore = score;
+            storage.saveHighScore(highScore);
         }
     }
 
@@ -156,6 +177,7 @@ public class GameEngine implements ActionListener, KeyListener {
                 }
 
                 brick.hit();
+                bricksLeft = bricksLeft - 1;
                 score = score + brick.getPoints();
 
                 double overlapX = Math.min(overlapLeft, overlapRight);
@@ -182,23 +204,35 @@ public class GameEngine implements ActionListener, KeyListener {
             ball.setX(BreakoutCanvas.CANVAS_WIDTH - diameter);
             ball.reverseX();
         }
-        if (ball.getY() < 0) {
-            ball.setY(0);
+        if (ball.getY() < BreakoutCanvas.HUD_HEIGHT) {
+            ball.setY(BreakoutCanvas.HUD_HEIGHT);
             ball.reverseY();
         }
     }
 
     @Override
     public void keyPressed(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_LEFT) {
+        int key = e.getKeyCode();
+
+        if (key == KeyEvent.VK_LEFT) {
             leftPressed = true;
         }
-        if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
+        if (key == KeyEvent.VK_RIGHT) {
             rightPressed = true;
         }
-        if (e.getKeyCode() == KeyEvent.VK_SPACE && state == GameState.READY) {
+        if (key == KeyEvent.VK_SPACE && state == GameState.READY) {
             ball.launch();
             state = GameState.RUNNING;
+        }
+        if (key == KeyEvent.VK_P) {
+            if (state == GameState.RUNNING) {
+                state = GameState.PAUSED;
+            } else if (state == GameState.PAUSED) {
+                state = GameState.RUNNING;
+            }
+        }
+        if (key == KeyEvent.VK_R && (state == GameState.GAME_OVER || state == GameState.VICTORY)) {
+            resetGame();
         }
     }
 
@@ -226,6 +260,10 @@ public class GameEngine implements ActionListener, KeyListener {
 
     public Brick[][] getBricks() {
         return bricks;
+    }
+
+    public GameState getState() {
+        return state;
     }
 
     public int getLives() {
