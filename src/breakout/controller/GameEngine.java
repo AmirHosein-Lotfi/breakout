@@ -110,7 +110,7 @@ public class GameEngine implements ActionListener, KeyListener {
             return;
         }
 
-        if (ball.getY() > BreakoutCanvas.CANVAS_HEIGHT) {
+        if (ball.getY() + ball.getRadius() * 2 > BreakoutCanvas.CANVAS_HEIGHT) {
             lives = lives - 1;
             if (lives > 0) {
                 state = GameState.READY;
@@ -231,7 +231,8 @@ public class GameEngine implements ActionListener, KeyListener {
                 state = GameState.RUNNING;
             }
         }
-        if (key == KeyEvent.VK_R && (state == GameState.GAME_OVER || state == GameState.VICTORY)) {
+        if (key == KeyEvent.VK_R) {
+            saveHighScore();
             resetGame();
         }
     }
