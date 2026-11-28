@@ -98,7 +98,11 @@ public class BreakoutCanvas extends JPanel {
 
         String scoreText = "Score: " + engine.getScore();
         String livesText = "Lives: " + engine.getLives();
-        String highText = "High: " + engine.getHighScore();
+        String storageName = "Memory";
+        if (engine.isUsingFile()) {
+            storageName = "File";
+        }
+        String highText = "High (" + storageName + "): " + engine.getHighScore();
 
         int livesWidth = g.getFontMetrics().stringWidth(livesText);
         int highWidth = g.getFontMetrics().stringWidth(highText);

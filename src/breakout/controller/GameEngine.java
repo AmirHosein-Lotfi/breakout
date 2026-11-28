@@ -4,6 +4,7 @@ import breakout.model.Ball;
 import breakout.model.Brick;
 import breakout.model.GameState;
 import breakout.model.Paddle;
+import breakout.storage.FileScoreStorage;
 import breakout.storage.HighScoreStorage;
 import breakout.storage.InMemoryScoreStorage;
 import breakout.view.BreakoutCanvas;
@@ -37,6 +38,9 @@ public class GameEngine implements ActionListener, KeyListener {
     private int score;
     private int highScore;
     private HighScoreStorage storage;
+    private HighScoreStorage memoryStorage;
+    private HighScoreStorage fileStorage;
+    private boolean usingFile;
     private BreakoutCanvas canvas;
     private Timer timer;
 
@@ -44,7 +48,10 @@ public class GameEngine implements ActionListener, KeyListener {
     private boolean rightPressed;
 
     public GameEngine() {
-        storage = new InMemoryScoreStorage();
+        memoryStorage = new InMemoryScoreStorage();
+        fileStorage = new FileScoreStorage();
+        storage = memoryStorage;
+        usingFile = false;
         highScore = storage.loadHighScore();
         resetGame();
         canvas = new BreakoutCanvas(this);
@@ -133,6 +140,17 @@ public class GameEngine implements ActionListener, KeyListener {
             highScore = score;
             storage.saveHighScore(highScore);
         }
+    }
+
+    private void switchStorage() {
+        if (usingFile) {
+            storage = memoryStorage;
+            usingFile = false;
+        } else {
+            storage = fileStorage;
+            usingFile = true;
+        }
+        highScore = storage.loadHighScore();
     }
 
     private void checkPaddleCollision() {
@@ -244,6 +262,9 @@ public class GameEngine implements ActionListener, KeyListener {
             saveHighScore();
             resetGame();
         }
+        if (key == KeyEvent.VK_S) {
+            switchStorage();
+        }
     }
 
     @Override
@@ -286,6 +307,10 @@ public class GameEngine implements ActionListener, KeyListener {
 
     public int getHighScore() {
         return highScore;
+    }
+
+    public boolean isUsingFile() {
+        return usingFile;
     }
 
     public BreakoutCanvas getCanvas() {
