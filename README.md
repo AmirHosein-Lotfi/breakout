@@ -6,7 +6,7 @@ You move a paddle and hit a ball. The ball breaks the bricks. Break all 40 brick
 
 ## How to run
 
-You need Java 21.
+You need Java 21. The game uses plain Java Swing, not the ACM library.
 
 ```
 javac -d out -sourcepath src src/breakout/Main.java
@@ -32,6 +32,7 @@ java -cp out breakout.Main
 
 ## Files
 
+- `GameConfig`: all the game numbers
 - `model`: Paddle, Ball, Brick, GameState
 - `view`: BreakoutCanvas (draws the game)
 - `controller`: GameEngine (game loop and keys)

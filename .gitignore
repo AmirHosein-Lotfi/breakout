@@ -4,3 +4,6 @@ out/
 *.iml
 .vscode/
 highscore.txt
+Thumbs.db
+desktop.ini
+.DS_Store
