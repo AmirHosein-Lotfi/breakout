@@ -253,7 +253,6 @@ public class GameEngine implements ActionListener, KeyListener {
             }
         }
         if (key == KeyEvent.VK_R) {
-            saveHighScore();
             resetGame();
         }
         if (key == KeyEvent.VK_S) {
