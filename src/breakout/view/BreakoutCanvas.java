@@ -62,7 +62,7 @@ public class BreakoutCanvas extends JPanel {
         } else if (state == GameState.GAME_OVER) {
             drawMessage(g, "GAME OVER - press R");
         } else if (state == GameState.VICTORY) {
-            drawMessage(g, "YOU WIN - press R");
+            drawMessage(g, "YOU WIN! Score: " + engine.getScore() + " - press R");
         }
     }
 
