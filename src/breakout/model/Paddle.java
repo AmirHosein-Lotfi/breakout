@@ -15,14 +15,14 @@ public class Paddle {
     }
 
     public void moveLeft() {
-        x = x - SPEED;
+        x -= SPEED;
         if (x < MIN_X) {
             x = MIN_X;
         }
     }
 
     public void moveRight() {
-        x = x + SPEED;
+        x += SPEED;
         if (x > MAX_X) {
             x = MAX_X;
         }

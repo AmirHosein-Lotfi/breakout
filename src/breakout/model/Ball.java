@@ -11,8 +11,8 @@ public class Ball {
     private double vy;
 
     public void move() {
-        x = x + vx;
-        y = y + vy;
+        x += vx;
+        y += vy;
     }
 
     public void reverseX() {

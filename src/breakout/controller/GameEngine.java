@@ -124,8 +124,9 @@ public class GameEngine implements ActionListener, KeyListener {
             return;
         }
 
-        if (ball.getY() + ball.getRadius() * 2 > BreakoutCanvas.CANVAS_HEIGHT) {
-            lives = lives - 1;
+        int diameter = ball.getRadius() * 2;
+        if (ball.getY() + diameter > BreakoutCanvas.CANVAS_HEIGHT) {
+            lives--;
             if (lives > 0) {
                 state = GameState.READY;
             } else {
@@ -171,7 +172,12 @@ public class GameEngine implements ActionListener, KeyListener {
         double halfWidth = paddle.getWidth() / 2.0;
 
         double offset = deltaX / halfWidth;
-        offset = Math.max(-1.0, Math.min(1.0, offset));
+        if (offset > 1) {
+            offset = 1;
+        }
+        if (offset < -1) {
+            offset = -1;
+        }
 
         double angle = offset * Math.toRadians(MAX_BOUNCE_ANGLE);
         double speed = Math.hypot(ball.getVx(), ball.getVy());
@@ -203,8 +209,8 @@ public class GameEngine implements ActionListener, KeyListener {
 
                 brick.hit();
                 if (brick.isDestroyed()) {
-                    bricksLeft = bricksLeft - 1;
-                    score = score + brick.getPoints();
+                    bricksLeft--;
+                    score += brick.getPoints();
                 }
 
                 double overlapX = Math.min(overlapLeft, overlapRight);
@@ -269,10 +275,12 @@ public class GameEngine implements ActionListener, KeyListener {
 
     @Override
     public void keyReleased(KeyEvent e) {
-        if (e.getKeyCode() == KeyEvent.VK_LEFT) {
+        int key = e.getKeyCode();
+
+        if (key == KeyEvent.VK_LEFT) {
             leftPressed = false;
         }
-        if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
+        if (key == KeyEvent.VK_RIGHT) {
             rightPressed = false;
         }
     }

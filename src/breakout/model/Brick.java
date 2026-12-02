@@ -20,7 +20,7 @@ public class Brick {
     }
 
     public void hit() {
-        hitsLeft = hitsLeft - 1;
+        hitsLeft--;
         if (hitsLeft <= 0) {
             destroyed = true;
         } else {
