@@ -1,10 +1,8 @@
 package breakout.model;
 
-public class Brick {
-    public static final int WIDTH = 85;
-    public static final int HEIGHT = 25;
-    private static final int POINTS = 100;
+import breakout.GameConfig;
 
+public class Brick {
     private int x;
     private int y;
     private int hitsLeft;
@@ -45,14 +43,14 @@ public class Brick {
     }
 
     public int getWidth() {
-        return WIDTH;
+        return GameConfig.BRICK_WIDTH;
     }
 
     public int getHeight() {
-        return HEIGHT;
+        return GameConfig.BRICK_HEIGHT;
     }
 
     public int getPoints() {
-        return POINTS;
+        return GameConfig.BRICK_POINTS;
     }
 }

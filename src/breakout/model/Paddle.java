@@ -1,30 +1,25 @@
 package breakout.model;
 
-public class Paddle {
-    private static final int WIDTH = 100;
-    private static final int HEIGHT = 15;
-    private static final int Y = 545;
-    private static final int SPEED = 8;
-    private static final int MIN_X = 0;
-    private static final int MAX_X = 700;
+import breakout.GameConfig;
 
+public class Paddle {
     private int x;
 
     public Paddle() {
-        x = MAX_X / 2;
+        x = GameConfig.PADDLE_MAX_X / 2;
     }
 
     public void moveLeft() {
-        x -= SPEED;
-        if (x < MIN_X) {
-            x = MIN_X;
+        x -= GameConfig.PADDLE_SPEED;
+        if (x < GameConfig.PADDLE_MIN_X) {
+            x = GameConfig.PADDLE_MIN_X;
         }
     }
 
     public void moveRight() {
-        x += SPEED;
-        if (x > MAX_X) {
-            x = MAX_X;
+        x += GameConfig.PADDLE_SPEED;
+        if (x > GameConfig.PADDLE_MAX_X) {
+            x = GameConfig.PADDLE_MAX_X;
         }
     }
 
@@ -33,14 +28,14 @@ public class Paddle {
     }
 
     public int getY() {
-        return Y;
+        return GameConfig.PADDLE_Y;
     }
 
     public int getWidth() {
-        return WIDTH;
+        return GameConfig.PADDLE_WIDTH;
     }
 
     public int getHeight() {
-        return HEIGHT;
+        return GameConfig.PADDLE_HEIGHT;
     }
 }

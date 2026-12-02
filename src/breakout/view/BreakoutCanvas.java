@@ -1,5 +1,6 @@
 package breakout.view;
 
+import breakout.GameConfig;
 import breakout.controller.GameEngine;
 import breakout.model.Ball;
 import breakout.model.Brick;
@@ -13,13 +14,6 @@ import java.awt.Graphics;
 import javax.swing.JPanel;
 
 public class BreakoutCanvas extends JPanel {
-    public static final int CANVAS_WIDTH = 800;
-    public static final int CANVAS_HEIGHT = 600;
-    public static final int HUD_HEIGHT = 35;
-
-    private static final int HUD_MARGIN = 15;
-    private static final int HUD_TEXT_Y = 23;
-
     private static final Color BACKGROUND_COLOR = new Color(20, 24, 40);
     private static final Color HUD_COLOR = new Color(40, 46, 70);
     private static final Color PADDLE_COLOR = new Color(120, 220, 160);
@@ -33,14 +27,14 @@ public class BreakoutCanvas extends JPanel {
             new Color(80, 150, 230)
     };
 
-    private static final Font HUD_FONT = new Font("SansSerif", Font.BOLD, 16);
-    private static final Font MESSAGE_FONT = new Font("SansSerif", Font.BOLD, 32);
+    private static final Font HUD_FONT = new Font("SansSerif", Font.BOLD, GameConfig.HUD_FONT_SIZE);
+    private static final Font MESSAGE_FONT = new Font("SansSerif", Font.BOLD, GameConfig.MESSAGE_FONT_SIZE);
 
     private GameEngine engine;
 
     public BreakoutCanvas(GameEngine engine) {
         this.engine = engine;
-        setPreferredSize(new Dimension(CANVAS_WIDTH, CANVAS_HEIGHT));
+        setPreferredSize(new Dimension(GameConfig.CANVAS_WIDTH, GameConfig.CANVAS_HEIGHT));
         setBackground(BACKGROUND_COLOR);
         setFocusable(true);
     }
@@ -92,7 +86,7 @@ public class BreakoutCanvas extends JPanel {
 
     private void drawHud(Graphics g) {
         g.setColor(HUD_COLOR);
-        g.fillRect(0, 0, CANVAS_WIDTH, HUD_HEIGHT);
+        g.fillRect(0, 0, GameConfig.CANVAS_WIDTH, GameConfig.HUD_HEIGHT);
 
         g.setFont(HUD_FONT);
         g.setColor(TEXT_COLOR);
@@ -108,15 +102,15 @@ public class BreakoutCanvas extends JPanel {
         int livesWidth = g.getFontMetrics().stringWidth(livesText);
         int highWidth = g.getFontMetrics().stringWidth(highText);
 
-        g.drawString(scoreText, HUD_MARGIN, HUD_TEXT_Y);
-        g.drawString(livesText, (CANVAS_WIDTH - livesWidth) / 2, HUD_TEXT_Y);
-        g.drawString(highText, CANVAS_WIDTH - HUD_MARGIN - highWidth, HUD_TEXT_Y);
+        g.drawString(scoreText, GameConfig.HUD_MARGIN, GameConfig.HUD_TEXT_Y);
+        g.drawString(livesText, (GameConfig.CANVAS_WIDTH - livesWidth) / 2, GameConfig.HUD_TEXT_Y);
+        g.drawString(highText, GameConfig.CANVAS_WIDTH - GameConfig.HUD_MARGIN - highWidth, GameConfig.HUD_TEXT_Y);
     }
 
     private void drawMessage(Graphics g, String text) {
         g.setFont(MESSAGE_FONT);
         g.setColor(TEXT_COLOR);
         int textWidth = g.getFontMetrics().stringWidth(text);
-        g.drawString(text, (CANVAS_WIDTH - textWidth) / 2, CANVAS_HEIGHT / 2);
+        g.drawString(text, (GameConfig.CANVAS_WIDTH - textWidth) / 2, GameConfig.CANVAS_HEIGHT / 2);
     }
 }

@@ -1,10 +1,8 @@
 package breakout.model;
 
-public class Ball {
-    private static final int RADIUS = 8;
-    private static final double SPEED = 6.0;
-    private static final double LAUNCH_ANGLE = 30;
+import breakout.GameConfig;
 
+public class Ball {
     private double x;
     private double y;
     private double vx;
@@ -24,16 +22,16 @@ public class Ball {
     }
 
     public void placeOnPaddle(Paddle paddle) {
-        x = paddle.getX() + paddle.getWidth() / 2.0 - RADIUS;
-        y = paddle.getY() - 2 * RADIUS;
+        x = paddle.getX() + paddle.getWidth() / 2.0 - GameConfig.BALL_RADIUS;
+        y = paddle.getY() - 2 * GameConfig.BALL_RADIUS;
         vx = 0;
         vy = 0;
     }
 
     public void launch() {
-        double angle = Math.toRadians(LAUNCH_ANGLE);
-        vx = SPEED * Math.sin(angle);
-        vy = -SPEED * Math.cos(angle);
+        double angle = Math.toRadians(GameConfig.BALL_LAUNCH_ANGLE);
+        vx = GameConfig.BALL_SPEED * Math.sin(angle);
+        vy = -GameConfig.BALL_SPEED * Math.cos(angle);
     }
 
     public double getX() {
@@ -69,6 +67,6 @@ public class Ball {
     }
 
     public int getRadius() {
-        return RADIUS;
+        return GameConfig.BALL_RADIUS;
     }
 }

@@ -1,5 +1,6 @@
 package breakout.controller;
 
+import breakout.GameConfig;
 import breakout.model.Ball;
 import breakout.model.Brick;
 import breakout.model.GameState;
@@ -16,19 +17,6 @@ import java.awt.event.KeyListener;
 import javax.swing.Timer;
 
 public class GameEngine implements ActionListener, KeyListener {
-    private static final int TICK_MS = 1000 / 60;
-    private static final int START_LIVES = 3;
-    private static final double MAX_BOUNCE_ANGLE = 60;
-
-    private static final int BRICK_ROWS = 5;
-    private static final int BRICK_COLS = 8;
-    private static final int BRICK_GAP = 6;
-    private static final int BRICKS_START_X = 39;
-    private static final int BRICKS_START_Y = 60;
-    private static final int STRONG_ROWS = 2;
-    private static final int STRONG_HITS = 2;
-    private static final int NORMAL_HITS = 1;
-
     private Paddle paddle;
     private Ball ball;
     private Brick[][] bricks;
@@ -56,7 +44,7 @@ public class GameEngine implements ActionListener, KeyListener {
         resetGame();
         canvas = new BreakoutCanvas(this);
         canvas.addKeyListener(this);
-        timer = new Timer(TICK_MS, this);
+        timer = new Timer(GameConfig.TICK_MS, this);
     }
 
     private void resetGame() {
@@ -64,25 +52,25 @@ public class GameEngine implements ActionListener, KeyListener {
         ball = new Ball();
         ball.placeOnPaddle(paddle);
         createBricks();
-        lives = START_LIVES;
+        lives = GameConfig.START_LIVES;
         score = 0;
         state = GameState.READY;
     }
 
     private void createBricks() {
-        bricks = new Brick[BRICK_ROWS][BRICK_COLS];
-        for (int row = 0; row < BRICK_ROWS; row++) {
-            for (int col = 0; col < BRICK_COLS; col++) {
-                int x = BRICKS_START_X + col * (Brick.WIDTH + BRICK_GAP);
-                int y = BRICKS_START_Y + row * (Brick.HEIGHT + BRICK_GAP);
-                int hits = NORMAL_HITS;
-                if (row < STRONG_ROWS) {
-                    hits = STRONG_HITS;
+        bricks = new Brick[GameConfig.BRICK_ROWS][GameConfig.BRICK_COLS];
+        for (int row = 0; row < GameConfig.BRICK_ROWS; row++) {
+            for (int col = 0; col < GameConfig.BRICK_COLS; col++) {
+                int x = GameConfig.BRICKS_START_X + col * (GameConfig.BRICK_WIDTH + GameConfig.BRICK_GAP);
+                int y = GameConfig.BRICKS_START_Y + row * (GameConfig.BRICK_HEIGHT + GameConfig.BRICK_GAP);
+                int hits = GameConfig.NORMAL_HITS;
+                if (row < GameConfig.STRONG_ROWS) {
+                    hits = GameConfig.STRONG_HITS;
                 }
                 bricks[row][col] = new Brick(x, y, hits);
             }
         }
-        bricksLeft = BRICK_ROWS * BRICK_COLS;
+        bricksLeft = GameConfig.BRICK_ROWS * GameConfig.BRICK_COLS;
     }
 
     public void start() {
@@ -125,7 +113,7 @@ public class GameEngine implements ActionListener, KeyListener {
         }
 
         int diameter = ball.getRadius() * 2;
-        if (ball.getY() + diameter > BreakoutCanvas.CANVAS_HEIGHT) {
+        if (ball.getY() + diameter > GameConfig.CANVAS_HEIGHT) {
             lives--;
             if (lives > 0) {
                 state = GameState.READY;
@@ -179,7 +167,7 @@ public class GameEngine implements ActionListener, KeyListener {
             offset = -1;
         }
 
-        double angle = offset * Math.toRadians(MAX_BOUNCE_ANGLE);
+        double angle = offset * Math.toRadians(GameConfig.MAX_BOUNCE_ANGLE);
         double speed = Math.hypot(ball.getVx(), ball.getVy());
 
         ball.setVx(speed * Math.sin(angle));
@@ -191,8 +179,8 @@ public class GameEngine implements ActionListener, KeyListener {
     private void checkBrickCollisions() {
         int diameter = ball.getRadius() * 2;
 
-        for (int row = 0; row < BRICK_ROWS; row++) {
-            for (int col = 0; col < BRICK_COLS; col++) {
+        for (int row = 0; row < GameConfig.BRICK_ROWS; row++) {
+            for (int col = 0; col < GameConfig.BRICK_COLS; col++) {
                 Brick brick = bricks[row][col];
                 if (brick.isDestroyed()) {
                     continue;
@@ -233,12 +221,12 @@ public class GameEngine implements ActionListener, KeyListener {
             ball.setX(0);
             ball.reverseX();
         }
-        if (ball.getX() + diameter > BreakoutCanvas.CANVAS_WIDTH) {
-            ball.setX(BreakoutCanvas.CANVAS_WIDTH - diameter);
+        if (ball.getX() + diameter > GameConfig.CANVAS_WIDTH) {
+            ball.setX(GameConfig.CANVAS_WIDTH - diameter);
             ball.reverseX();
         }
-        if (ball.getY() < BreakoutCanvas.HUD_HEIGHT) {
-            ball.setY(BreakoutCanvas.HUD_HEIGHT);
+        if (ball.getY() < GameConfig.HUD_HEIGHT) {
+            ball.setY(GameConfig.HUD_HEIGHT);
             ball.reverseY();
         }
     }
