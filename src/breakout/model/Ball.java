@@ -2,7 +2,7 @@ package breakout.model;
 
 public class Ball {
     private static final int RADIUS = 8;
-    private static final double SPEED = 6.0;
+    private static final double SPEED = 9.0;
     private static final double LAUNCH_ANGLE = 30;
 
     private double x;
